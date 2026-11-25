@@ -1,0 +1,23 @@
+{
+  "sequence_id": "SNMOT-060",
+  "model": "yolo11n.pt",
+  "tracker": "botsort.yaml",
+  "imgsz": 960,
+  "confidence": 0.1,
+  "device": "0",
+  "half": true,
+  "cut_frames": [],
+  "frames": 100,
+  "tracks_rows": 1563,
+  "elapsed_s": 19.601,
+  "processing_fps": 5.102,
+  "peak_vram_mb": 61.9,
+  "python": "3.14.2",
+  "opencv": "4.13.0",
+  "torch": "2.14.1+cu130",
+  "ultralytics": "8.4.215",
+  "dataset_revision": "3777f456d908570e10b19e7354744640e77c351e",
+  "source": "data/SNMOT-060",
+  "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "tracker_sha256": "8cd88930d3be5557be0777f384eecff0a36a7011850fe613fc0a68178bfd5b01"
+}

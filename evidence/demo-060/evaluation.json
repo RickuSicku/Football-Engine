@@ -1,0 +1,15 @@
+{
+  "sequence_id": "SNMOT-060",
+  "game_id": "4",
+  "frames": 250,
+  "min_iou": 0.5,
+  "scope": "All annotated human tracklets: player, goalkeeper, referee; ball excluded",
+  "evaluator": "motmetrics 1.4.0",
+  "idf1": 0.7102226992218943,
+  "precision": 0.9733998337489609,
+  "recall": 0.9136540962288686,
+  "id_switches": 29,
+  "misses": 332,
+  "false_positives": 96,
+  "gt_human_instances": 3845
+}

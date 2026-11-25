@@ -1,8 +1,8 @@
 # Football Engine
 
-A reproducible, local baseline for tracking visible people in football footage. The Week 2 demo target is three short SoccerNet Tracking 2023 sequences with an annotated MP4, timestamped `tracks.csv`, and `run.json` for each sequence. Track IDs are local to a continuous shot; they do not identify named players or teams.
+A reproducible, local baseline for tracking visible people in football footage. The project includes five measured SoccerNet Tracking 2023 sequences, a three-setting comparison, an annotated video and CSV export for each run, and a gated defensive-shape prototype. Track IDs are local to a continuous shot; they do not identify named players or teams.
 
-The optional pitch view uses manually supplied field correspondences and defensive track IDs. It only computes width and depth when calibrated points are available. This keeps tactical measurements separate from unverified pixel movement.
+The optional pitch view uses manually supplied field correspondences and defensive track IDs. It computes width and depth only when independent landmark checks, a valid frame interval, and visible defender coverage pass. The real SNMOT-152 demo has no approved calibration, so its physical metrics are intentionally blank.
 
 ## Setup
 
@@ -11,7 +11,7 @@ Python 3.10+ is required. An NVIDIA GPU is useful but not required.
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[vision,viewer]"
+pip install -e ".[vision,viewer,evaluation]"
 ```
 
 The first tracking run may download the pretrained `yolo11n.pt` checkpoint. Keep dataset archives, extracted frames, model weights, and generated outputs outside Git. Review the [SoccerNet access and license terms](https://www.soccer-net.org/data) before downloading or sharing clips.
@@ -34,7 +34,13 @@ The first tracking run may download the pretrained `yolo11n.pt` checkpoint. Keep
    football-engine track data/SNMOT-060 --out outputs/060-960 --imgsz 960 --device 0 --half
    ```
 
-4. If IDs fail during camera pans, compare the same frames with `--tracker botsort.yaml`. Run two more sequences with different conditions. Record visible misses, ID switches, camera cuts, runtime, and peak VRAM in `docs/week2-run-log.md`.
+4. If IDs fail during camera pans, compare the same frames with `--tracker botsort.yaml`. Run two more sequences with different conditions. Score annotated humans and inspect the frame audit:
+
+   ```powershell
+   football-engine evaluate data/SNMOT-060 outputs/060-960 --out outputs/eval-060
+   ```
+
+   The evaluator uses `gameinfo.ini` to filter ball annotations and applies an IoU threshold of 0.5. It saves `evaluation.json` and `frame_audit.csv`. See [the measured evaluation](docs/evaluation.md) and [run log](docs/week2-run-log.md).
 5. For the pitch extension, copy `examples/calibration.example.json`, replace the example points with **measured coordinates for your clip**, and prepare a `defenders.csv` mapping of `shot_id,track_id,team_id,unit`. Then run:
 
    ```powershell
@@ -42,7 +48,7 @@ The first tracking run may download the pretrained `yolo11n.pt` checkpoint. Keep
    streamlit run src/football_engine/viewer.py -- --run outputs/060-640
    ```
 
-   Calibration must be valid for the entire shot. Split or recalibrate at camera cuts and pans. The example calibration file is a format template, not a calibration for SNMOT-060.
+   Calibration requires at least four control correspondences, two separate check landmarks with at most 2 m error, and an explicit valid frame interval. At least three labeled visible defenders must be inside the pitch for a width/depth value. Split or recalibrate at camera cuts and pans. The example calibration file is a format template, not a calibration for SNMOT-060.
 
 ## Outputs
 
@@ -51,15 +57,16 @@ The first tracking run may download the pretrained `yolo11n.pt` checkpoint. Keep
 - `frames.csv`: one row per exported frame, including frames with no tracked people.
 - `annotated.mp4`: the source frames with boxes, IDs, and short trails.
 - `run.json`: model, tracker, settings, package versions, elapsed time, throughput, and peak CUDA memory.
-- `pitch_tracks.csv` and `shape.csv`: optional projected positions and defensive width/depth in metres, only for supplied calibration and defensive-unit labels.
+- `pitch_tracks.csv` and `shape.csv`: optional projected positions and defensive width/depth in metres, with a status and missing-data reason on every frame.
+- `evaluation.json` and `frame_audit.csv`: human-only IDF1, detection and association counts, and per-frame match audits.
 
 `video_time_s = (frame_id - first_frame_id) / fps`; it is elapsed time within the exported sequence, not the match clock. A box bottom-centre is an approximate footpoint. Physical movement and tactical metrics require checked pitch calibration. A video track ID is not a player identity.
 
 ## Demo and evidence
 
-Use [the Week 2 checklist](docs/week2-checklist.md) and [demo outline](docs/demo-outline.md). The repository contains code and a synthetic smoke test; it does not contain SoccerNet footage or a claim of measured model accuracy. Run the real clips on the laptop and capture a 3–5 minute demo before November 24.
+Use [the evaluation and limitations](docs/evaluation.md), [Week 2 checklist](docs/week2-checklist.md), and [demo outline](docs/demo-outline.md). Small, path-sanitized run and score JSONs are committed under `evidence/`. The local `outputs/` folder contains full frame audits and dataset-derived footage and is ignored by Git. The sequence holdout includes different clips from games already used in development, so it is not a new-game validation.
 
-After the three runs, `python tools/make_preview.py` creates a short silent reel at `outputs/week2-preview.mp4`. It is a review aid; the course video still needs narration, captions, and the required 3–5 minute length.
+After the three runs, `python tools/make_preview.py` creates a short silent reel at `outputs/week2-preview.mp4`. The four-minute [word-for-word video script](deliverables/video_script.md), [captions](deliverables/video_captions.srt), and [recording checklist](docs/recording-checklist.md) are ready for the user to record. The user will narrate and submit the video.
 
 ## Tests
 

@@ -63,6 +63,10 @@ def parser() -> argparse.ArgumentParser:
     metrics.add_argument("--calibration", type=Path, required=True)
     metrics.add_argument("--defenders", type=Path, required=True)
     metrics.add_argument("--out", type=Path, required=True)
+    evaluation = sub.add_parser("evaluate", help="Score annotated humans using motmetrics")
+    evaluation.add_argument("sequence", type=Path)
+    evaluation.add_argument("run", type=Path)
+    evaluation.add_argument("--out", type=Path, required=True)
     return p
 
 
@@ -77,8 +81,11 @@ def main() -> None:
                               device=args.device, half=args.half, max_frames=args.max_frames,
                               cut_frames={int(x.strip()) for x in args.cut_frames.split(",") if x.strip()},
                               split=args.split, dataset_revision=args.dataset_revision)
-    else:
+    elif args.command == "metrics":
         result = build_metrics(args.tracks, args.calibration, args.defenders, args.out)
+    else:
+        from .evaluate import evaluate
+        result = evaluate(args.sequence, args.run, args.out)
     print(json.dumps(result, indent=2))
 
 

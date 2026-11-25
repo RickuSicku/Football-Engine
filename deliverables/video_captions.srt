@@ -1,0 +1,95 @@
+1
+00:00:00,000 --> 00:00:10,000
+This project asks a simple question: can match video make off-ball defensive movement easier for a coach or learner to inspect?
+
+2
+00:00:10,000 --> 00:00:20,000
+When I watch a set piece, several players move at once. Following the ball makes changes in defensive spacing hard to notice.
+
+3
+00:00:20,000 --> 00:00:30,000
+My first step was to build a reproducible baseline, because any claim about spacing depends on reliable player positions and track continuity.
+
+4
+00:00:30,000 --> 00:00:40,000
+I use SoccerNet Tracking 2023 image sequences. Each frame has a source number, frame rate, dimensions, and ground-truth annotations for later checks.
+
+5
+00:00:40,000 --> 00:00:50,000
+I inspected the annotations on sample frames to confirm that the boxes line up. These labels are not fed into the predictions.
+
+6
+00:00:50,000 --> 00:01:00,000
+A pretrained YOLO11n model detects people. ByteTrack associates those detections from frame to frame and assigns IDs within each continuous shot.
+
+7
+00:01:00,000 --> 00:01:10,000
+Here is the kickoff clip after tracking. Each box has an ID, and the short trail shows where that detected person has moved in the image.
+
+8
+00:01:10,000 --> 00:01:20,000
+The camera pans across the field. Pixel motion therefore mixes camera movement with player movement, so these trails are not physical speeds.
+
+9
+00:01:20,000 --> 00:01:30,000
+The run exports source-frame boxes, confidence, bottom-center footpoints, track IDs, and elapsed video time. A separate frame map includes empty frames.
+
+10
+00:01:30,000 --> 00:01:40,000
+The run summary records model, tracker, input size, software versions, source revision, processing time, and peak allocated CUDA memory.
+
+11
+00:01:40,000 --> 00:01:50,000
+I ran three ten-second clips from different games: a kickoff with a pan, a sparse goal-area view, and a crowded set piece.
+
+12
+00:01:50,000 --> 00:02:00,000
+At 960-pixel input on my RTX 4060, those clips processed at 8.40, 8.55, and 7.34 frames per second, respectively.
+
+13
+00:02:00,000 --> 00:02:10,000
+Human-only evaluation gives IDF1 scores of 71.0, 73.8, and 79.7 percent. These scores use verified annotation roles and half-overlap box matching.
+
+14
+00:02:10,000 --> 00:02:20,000
+The sparse goal-area clip is easier to follow, but the general person detector can also pick up someone beside the pitch.
+
+15
+00:02:20,000 --> 00:02:30,000
+That matters because a tactical display should describe players on the field. An off-pitch detection must be filtered or flagged.
+
+16
+00:02:30,000 --> 00:02:40,000
+The set-piece clip is harder. Several people overlap near the penalty area, where one box can hide another and IDs can break.
+
+17
+00:02:40,000 --> 00:02:50,000
+I preserve the original tracker output so these failures remain visible. Manual labels, if used for a demo, are stored separately.
+
+18
+00:02:50,000 --> 00:03:00,000
+The tactical extension maps approximate footpoints to a pitch only after visible field markings support a checked camera calibration.
+
+19
+00:03:00,000 --> 00:03:10,000
+I marked six visible black-shirted defender candidates, but could not verify the pitch calibration across this moving view. The map therefore stays empty.
+
+20
+00:03:10,000 --> 00:03:20,000
+All 250 set-piece frames report calibration missing, with width and depth blank. This prevents an unsupported physical measurement from appearing in the demo.
+
+21
+00:03:20,000 --> 00:03:30,000
+On the same first hundred kickoff frames, IDF1 rises from 85.7 with 640-pixel ByteTrack to 91.0 with 960-pixel BoT-SORT.
+
+22
+00:03:30,000 --> 00:03:40,000
+Two untouched sequences scored 83.4 and 82.3 percent IDF1. They are sequence holdouts, but share games with development clips, so generalization remains untested.
+
+23
+00:03:40,000 --> 00:03:50,000
+The review view keeps readable IDs and text data alongside color. The final video includes captions so its explanation does not rely on audio alone.
+
+24
+00:03:50,000 --> 00:04:00,000
+The deliverable is an inspectable tracking pipeline, measured failures, and a defensive-shape viewer that withholds unverified values. Thank you for watching.
