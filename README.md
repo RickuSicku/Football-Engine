@@ -66,7 +66,9 @@ The first tracking run may download the pretrained `yolo11n.pt` checkpoint. Keep
 
 Use [the evaluation and limitations](docs/evaluation.md), [Week 2 checklist](docs/week2-checklist.md), and [demo outline](docs/demo-outline.md). Small, path-sanitized run and score JSONs are committed under `evidence/`. The local `outputs/` folder contains full frame audits and dataset-derived footage and is ignored by Git. The sequence holdout includes different clips from games already used in development, so it is not a new-game validation.
 
-After the three runs, `python tools/make_preview.py` creates a short silent reel at `outputs/week2-preview.mp4`. The four-minute [word-for-word video script](deliverables/video_script.md), [captions](deliverables/video_captions.srt), and [recording checklist](docs/recording-checklist.md) are ready for the user to record. The user will narrate and submit the video.
+The [final paper](deliverables/Football_Engine_Final_Paper.pdf) and its [editable Word version](deliverables/Football_Engine_Final_Paper.docx) are in `deliverables/`, along with the [Milestone 2 report](deliverables/Football_Engine_Project_Milestone_2.docx).
+
+After the three development runs, `python tools/make_preview.py` creates a silent source reel at `outputs/week2-preview.mp4`. Use the four-minute [video script](deliverables/video_script.md), [captions](deliverables/video_captions.srt), and [recording checklist](docs/recording-checklist.md) to record and export the narrated presentation.
 
 ## Tests
 
